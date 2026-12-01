@@ -3,6 +3,7 @@ import { describeRoute, resolver } from 'hono-openapi';
 
 import { BadRequestErrorResponse, UnauthorizedErrorResponse } from '#contracts/dtos.ts';
 import { UserNotFoundErrorResponse, UserParams } from '#features/users/contracts/dtos.ts';
+import { posthog } from '#lib/posthog.ts';
 import { requireAuth, validate } from '#middleware/index.ts';
 
 import {
@@ -111,6 +112,8 @@ friendRequests.post(
 
 		const data = await friendRequestService.send({ requesterId: user.id, recipientId });
 
+		posthog?.capture({ event: 'friend_request_sent' });
+
 		return c.json({ data }, 201);
 	},
 );
@@ -146,6 +149,8 @@ friendRequests.delete(
 		const { userId } = c.req.valid('param');
 
 		const data = await friendRequestService.cancel({ user1Id: user.id, user2Id: userId });
+
+		posthog?.capture({ event: 'friend_request_cancelled' });
 
 		return c.json({ data });
 	},

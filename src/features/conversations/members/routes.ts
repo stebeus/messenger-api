@@ -9,6 +9,7 @@ import {
 import { BanForbiddenErrorResponse } from '#features/conversations/groups/bans/contracts/dtos.ts';
 import { GroupMemberParams, GroupParams } from '#features/conversations/groups/contracts/dtos.ts';
 import { UserQuery } from '#features/users/contracts/dtos.ts';
+import { posthog } from '#lib/posthog.ts';
 import { requireAuth, validate } from '#middleware/index.ts';
 
 import {
@@ -96,6 +97,8 @@ members.post(
 
 		const data = await memberService.joinGroup({ userId: user.id, groupId });
 
+		posthog?.capture({ event: 'group_joined' });
+
 		return c.json({ data }, 201);
 	},
 );
@@ -131,6 +134,8 @@ members.delete(
 		const { groupId } = c.req.valid('param');
 
 		const data = await memberService.leaveGroup({ userId: user.id, groupId });
+
+		posthog?.capture({ event: 'group_left' });
 
 		return c.json({ data });
 	},
@@ -179,6 +184,8 @@ members.patch(
 			role,
 		});
 
+		posthog?.capture({ event: 'member_role_changed', properties: { role } });
+
 		return c.json({ data });
 	},
 );
@@ -218,6 +225,8 @@ members.delete(
 		const { groupId, memberId } = c.req.valid('param');
 
 		const data = await memberService.kick({ actorId: user.id, targetId: memberId, groupId });
+
+		posthog?.capture({ event: 'member_kicked' });
 
 		return c.json({ data });
 	},

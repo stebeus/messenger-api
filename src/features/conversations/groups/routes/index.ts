@@ -21,6 +21,7 @@ import {
 } from '#features/conversations/groups/contracts/index.ts';
 import { groupQueries } from '#features/conversations/groups/queries.ts';
 import { members } from '#features/conversations/members/routes.ts';
+import { posthog } from '#lib/posthog.ts';
 import { limitImageSize, requireAuth, validate } from '#middleware/index.ts';
 
 import { messages } from './messages.ts';
@@ -152,6 +153,8 @@ groups.post(
 
 		const data = await groupCommands.create({ userId: user.id, body });
 
+		posthog?.capture({ event: 'group_created' });
+
 		return c.json({ data }, 201);
 	},
 );
@@ -211,6 +214,8 @@ groups.patch(
 
 		const data = await groupCommands.update({ groupId, userId: user.id, body });
 
+		posthog?.capture({ event: 'group_updated' });
+
 		return c.json({ data });
 	},
 );
@@ -258,6 +263,8 @@ groups.delete(
 		const { user } = c.var.auth;
 
 		const data = await groupCommands.destroy({ groupId, userId: user.id });
+
+		posthog?.capture({ event: 'group_deleted' });
 
 		return c.json({ data });
 	},
