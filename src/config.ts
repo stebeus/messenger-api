@@ -24,6 +24,8 @@ const Env = z
 		AUTH_SECRET: z.string(),
 		STORAGE_SECRET: z.string(),
 		STORAGE_URL: z.url({ protocol: /^https?$/, hostname: supabaseHostnameRegex }).normalize(),
+		POSTHOG_PROJECT_TOKEN: z.string().optional(),
+		POSTHOG_HOST: z.string().optional(),
 	})
 	.readonly();
 
@@ -49,5 +51,9 @@ export const config = {
 	storage: {
 		secret: data.STORAGE_SECRET,
 		url: `${data.STORAGE_URL}/storage/v1`,
+	},
+	posthog: {
+		projectToken: data.POSTHOG_PROJECT_TOKEN,
+		host: data.POSTHOG_HOST,
 	},
 } as const;

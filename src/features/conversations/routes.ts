@@ -8,6 +8,7 @@ import {
 	Query,
 	UnauthorizedErrorResponse,
 } from '#contracts/dtos.ts';
+import { posthog } from '#lib/index.ts';
 import { type AuthEnv, requireAuth, validate } from '#middleware/index.ts';
 
 import { ConversationNotFoundErrorResponse, ConversationParams } from './contracts/dtos.ts';
@@ -156,6 +157,11 @@ conversations.post(
 		const body = c.req.valid('json');
 
 		const data = await messageService.send({ userId: user.id, conversationId, body });
+
+		posthog?.capture({
+			event: 'message_sent',
+			properties: { content_length: data.content.length },
+		});
 
 		return c.json({ data }, 201);
 	},

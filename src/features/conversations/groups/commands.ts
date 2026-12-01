@@ -42,8 +42,9 @@ const update = async ({ userId, groupId, body: { avatar, ...body } }: UpdateGrou
 };
 
 const destroy = async ({ userId, groupId }: GroupMember) => {
-	const { conversationId } = await groupQueries.getOneByOwnership({ userId, groupId });
-	return await conversationService.destroy({ id: conversationId });
+	const { conversationId, visibility } = await groupQueries.getOneByOwnership({ userId, groupId });
+	const data = await conversationService.destroy({ id: conversationId });
+	return { data, visibility };
 };
 
 export const groupCommands = { create, update, destroy } as const;

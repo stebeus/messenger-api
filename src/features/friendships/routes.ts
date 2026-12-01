@@ -5,6 +5,7 @@ import { BadRequestErrorResponse, UnauthorizedErrorResponse } from '#contracts/d
 import { FriendRequestNotFoundErrorResponse } from '#features/friend-requests/contracts/dtos.ts';
 import { friendRequestService } from '#features/friend-requests/services.ts';
 import { UserQuery } from '#features/users/contracts/dtos.ts';
+import { posthog } from '#lib/index.ts';
 import { requireAuth, validate } from '#middleware/index.ts';
 
 import {
@@ -82,6 +83,11 @@ friends.post(
 
 		const data = await friendRequestService.accept({ recipientId: user.id, requesterId });
 
+		posthog?.capture({
+			event: 'friend_request_accepted',
+			properties: { direct_message_created: true },
+		});
+
 		return c.json({ data }, 201);
 	},
 );
@@ -117,6 +123,13 @@ friends.delete(
 		const { friendId } = c.req.valid('param');
 
 		const data = await friendshipService.unfriend({ user1Id: user.id, user2Id: friendId });
+
+		posthog?.capture({
+			event: 'friendship_ended',
+			properties: {
+				friendship_duration_days: Math.floor((Date.now() - data.createdAt.getTime()) / 86_400_000),
+			},
+		});
 
 		return c.json({ data });
 	},
