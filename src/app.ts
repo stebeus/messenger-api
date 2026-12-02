@@ -132,10 +132,13 @@ app.notFound((c) => {
 
 app.onError((error, c) => {
 	const httpError = HttpError.isHttpError(error) ? error : new HttpError();
+
 	if (httpError.status >= 500) {
 		console.error(error);
+
 		posthogLogger?.error('messenger_api_request_failed', { status_code: httpError.status });
 		posthog?.captureException(error);
 	}
+
 	return c.json({ error: httpError }, httpError.status);
 });
