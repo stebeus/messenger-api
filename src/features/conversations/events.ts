@@ -8,6 +8,8 @@ import type { Message } from './messages/contracts/entity.ts';
 
 import EventEmitter from 'node:events';
 
+import { posthog } from '#lib/posthog.ts';
+
 type ConversationEvents = {
 	conversation: {
 		deleted: Conversation;
@@ -41,6 +43,7 @@ const nameEvent = (id: Id) => `conversation:${id}`;
 const publish = (id: Id, event: ConversationEvent) => {
 	const conversation = nameEvent(id);
 	events.emit(conversation, event);
+	posthog?.capture({ event: event.type, properties: event.data });
 };
 
 const subscribe = (id: Id, listener: (event: ConversationEvent) => void) => {

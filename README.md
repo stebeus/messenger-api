@@ -25,7 +25,11 @@ npx wscat -c 'wss://messenger-api-laxw.onrender.com/api/v1/conversations/<DM_OR_
 
 2. Create two PostgreSQL databases for development and tests. The latter's name must match the former one, while suffixing it with `_test`. For example, use `messenger_api_test` for `messenger_api`.
 
-3. Create `.env` from `env.example`, then fill in its required variables: set `DATABASE_URL` to your development database, generate `AUTH_SECRET` with `openssl rand -base64 32`, and set `STORAGE_SECRET` and `STORAGE_URL` to your Supabase secret and project URL.
+3. Create `.env` from `env.example`, then fill in the required variables:
+   - set `DATABASE_URL` to your development database,
+   - generate `AUTH_SECRET` with `openssl rand -base64 32`,
+   - set `STORAGE_SECRET` and `STORAGE_URL` to your Supabase secret and project URL,
+   - and set `POSTHOG_HOST` and `POSTHOG_PROJECT_TOKEN` to the PostHog project host URL and token.
 
 4. Migrate the database:
 
@@ -46,14 +50,11 @@ npx wscat -c 'wss://messenger-api-laxw.onrender.com/api/v1/conversations/<DM_OR_
 ## Features
 
 - **Authentication**: Register, sign in, and manage your account.
-
-- **Social relationships:** Find, befriend, and message users directly.
-
+- **Social relationships:** Find, befriend, and message users
 - **Groups:** Manage, discover, and moderate them.
-
 - **Messaging:** Send, edit, and delete messages.
-
 - **Real-time communication:** Connect to a chat room to receive its events.
+- **Analytics:** Social actions are analyzed through [PostHog](https://posthog.com).
 
 ## WebSockets
 

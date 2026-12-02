@@ -10,6 +10,7 @@ import pkg from '#root/package.json' with { type: 'json' };
 
 import { config } from './config.ts';
 import { auth } from './lib/auth.ts';
+import { posthog, posthogLogger } from './lib/index.ts';
 import { routes } from './routes.ts';
 import { HttpError, NotFoundError } from './utils/errors.ts';
 
@@ -18,9 +19,10 @@ const wss = new WebSocketServer({ noServer: true });
 export const app = new Hono().basePath('/api');
 
 export const createServer = (port: number) =>
-	serve({ fetch: app.fetch, port, websocket: { server: wss } }, ({ port }) =>
-		console.log(`Server running on port ${port}`),
-	);
+	serve({ fetch: app.fetch, port, websocket: { server: wss } }, ({ port }) => {
+		console.log(`Server running on port ${port}`);
+		posthogLogger?.info('messenger_api_listening', { port, environment: config.env });
+	});
 
 app.use(logger());
 
@@ -130,6 +132,13 @@ app.notFound((c) => {
 
 app.onError((error, c) => {
 	const httpError = HttpError.isHttpError(error) ? error : new HttpError();
-	if (httpError.status >= 500) console.error(error);
+
+	if (httpError.status >= 500) {
+		console.error(error);
+
+		posthogLogger?.error('messenger_api_request_failed', { status_code: httpError.status });
+		posthog?.captureException(error);
+	}
+
 	return c.json({ error: httpError }, httpError.status);
 });

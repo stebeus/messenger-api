@@ -3,6 +3,7 @@ import type { UsersSelection } from '#features/users/types.ts';
 
 import { type DatabaseContext, db } from '#db/index.ts';
 import { dmService } from '#features/conversations/dms/services.ts';
+import { posthog } from '#lib/posthog.ts';
 import { NotFoundError } from '#utils/errors.ts';
 
 import { mergeFriend, orderFriendshipId } from './helpers.ts';
@@ -34,6 +35,13 @@ const unfriend = async ({ user1Id, user2Id }: UserPair) =>
 		const friendship = await getOne({ user1Id, user2Id, tx });
 
 		await dmService.destroyByPair({ user1Id: friendship.user1Id, user2Id: friendship.user2Id, tx });
+
+		const durationDays = Date.now() - friendship.createdAt.getTime() - 86_400_000;
+
+		posthog?.capture({
+			event: 'friendship.ended',
+			properties: { duration_days: durationDays },
+		});
 
 		return await friendshipRepository.destroy({
 			user1Id: friendship.user1Id,
