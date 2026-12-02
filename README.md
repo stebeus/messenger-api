@@ -54,6 +54,7 @@ npx wscat -c 'wss://messenger-api-laxw.onrender.com/api/v1/conversations/<DM_OR_
 - **Groups:** Manage, discover, and moderate them.
 - **Messaging:** Send, edit, and delete messages.
 - **Real-time communication:** Connect to a chat room to receive its events.
+- **Analytics:** Social actions are analyzed through [PostHog](https://posthog.com).
 
 ## WebSockets
 
