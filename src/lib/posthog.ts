@@ -2,18 +2,18 @@ import { PostHog } from 'posthog-node';
 
 import { config } from '#config.ts';
 
-const missingConfigMessage = (variable: string) =>
+const warnMissingConfig = (variable: string) =>
 	`${variable} variable required by PostHog is missing or un-configured, this causes events to be silently missed. This error stops appearing once ${variable} is configured`;
 
-const { projectToken, host } = config.posthog;
+const { host, projectToken } = config.posthog;
 
 if (config.env !== 'production') {
-	if (!projectToken) console.warn(missingConfigMessage('POSTHOG_PROJECT_TOKEN'));
-	if (!host) console.warn(missingConfigMessage('POSTHOG_HOST'));
+	if (host != null) console.warn(warnMissingConfig('POSTHOG_HOST'));
+	if (projectToken != null) console.warn(warnMissingConfig('POSTHOG_PROJECT_TOKEN'));
 }
 
 export const posthog =
-	projectToken && host
+	host != null && projectToken != null
 		? new PostHog(projectToken, {
 				host,
 				enableExceptionAutocapture: true,
