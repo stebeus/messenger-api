@@ -13,6 +13,7 @@ try {
 
 const dbUrlRegex = /(postgres(?:ql)?):\/\/(?:([^@\s]+)@)?([^/\s]+)(?:\/(\w+))?(?:\?(.+))?/;
 const supabaseHostnameRegex = /^[a-z0-9]{20}\.supabase\.co\/?$/;
+const posthogProjectTokenRegex = /^phc_[A-Za-z0-9]+$/;
 
 const Env = z
 	.object({
@@ -24,8 +25,8 @@ const Env = z
 		AUTH_SECRET: z.string(),
 		STORAGE_SECRET: z.string(),
 		STORAGE_URL: z.url({ protocol: /^https?$/, hostname: supabaseHostnameRegex }).normalize(),
-		POSTHOG_HOST: z.string().optional(),
-		POSTHOG_PROJECT_TOKEN: z.string().optional(),
+		POSTHOG_HOST: z.httpUrl().normalize(),
+		POSTHOG_PROJECT_TOKEN: z.string().regex(posthogProjectTokenRegex),
 	})
 	.readonly();
 
