@@ -1,7 +1,6 @@
 import { createMiddleware } from 'hono/factory';
 
-import { auth } from '#lib/auth.ts';
-import { posthog } from '#lib/posthog.ts';
+import { auth, posthog } from '#lib/index.ts';
 import { UnauthorizedError } from '#utils/errors.ts';
 
 export type AuthEnv = {
