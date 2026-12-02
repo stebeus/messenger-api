@@ -46,13 +46,9 @@ npx wscat -c 'wss://messenger-api-laxw.onrender.com/api/v1/conversations/<DM_OR_
 ## Features
 
 - **Authentication**: Register, sign in, and manage your account.
-
-- **Social relationships:** Find, befriend, and message users directly.
-
+- **Social relationships:** Find, befriend, and message users
 - **Groups:** Manage, discover, and moderate them.
-
 - **Messaging:** Send, edit, and delete messages.
-
 - **Real-time communication:** Connect to a chat room to receive its events.
 
 ## WebSockets
