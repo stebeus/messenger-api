@@ -21,7 +21,6 @@ import {
 } from '#features/conversations/groups/contracts/index.ts';
 import { groupQueries } from '#features/conversations/groups/queries.ts';
 import { members } from '#features/conversations/members/routes.ts';
-import { posthog } from '#lib/index.ts';
 import { limitImageSize, requireAuth, validate } from '#middleware/index.ts';
 
 import { messages } from './messages.ts';
@@ -153,14 +152,6 @@ groups.post(
 
 		const data = await groupCommands.create({ userId: user.id, body });
 
-		posthog?.capture({
-			event: 'group_created',
-			properties: {
-				visibility: data.visibility,
-				has_avatar: data.avatar != null,
-			},
-		});
-
 		return c.json({ data }, 201);
 	},
 );
@@ -220,14 +211,6 @@ groups.patch(
 
 		const data = await groupCommands.update({ groupId, userId: user.id, body });
 
-		posthog?.capture({
-			event: 'group_updated',
-			properties: {
-				updated_fields: Object.keys(body),
-				visibility: data.visibility,
-			},
-		});
-
 		return c.json({ data });
 	},
 );
@@ -274,12 +257,7 @@ groups.delete(
 		const { groupId } = c.req.valid('param');
 		const { user } = c.var.auth;
 
-		const { data, visibility } = await groupCommands.destroy({ groupId, userId: user.id });
-
-		posthog?.capture({
-			event: 'group_deleted',
-			properties: { visibility },
-		});
+		const data = await groupCommands.destroy({ groupId, userId: user.id });
 
 		return c.json({ data });
 	},

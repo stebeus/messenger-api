@@ -9,7 +9,6 @@ import {
 import { BanForbiddenErrorResponse } from '#features/conversations/groups/bans/contracts/dtos.ts';
 import { GroupMemberParams, GroupParams } from '#features/conversations/groups/contracts/dtos.ts';
 import { UserQuery } from '#features/users/contracts/dtos.ts';
-import { posthog } from '#lib/index.ts';
 import { requireAuth, validate } from '#middleware/index.ts';
 
 import {
@@ -97,8 +96,6 @@ members.post(
 
 		const data = await memberService.joinGroup({ userId: user.id, groupId });
 
-		posthog?.capture({ event: 'group_joined', properties: { role: data.role } });
-
 		return c.json({ data }, 201);
 	},
 );
@@ -134,8 +131,6 @@ members.delete(
 		const { groupId } = c.req.valid('param');
 
 		const data = await memberService.leaveGroup({ userId: user.id, groupId });
-
-		posthog?.capture({ event: 'group_left', properties: { role: data.role } });
 
 		return c.json({ data });
 	},
@@ -184,8 +179,6 @@ members.patch(
 			role,
 		});
 
-		posthog?.capture({ event: 'group_member_role_changed', properties: { role: data.role } });
-
 		return c.json({ data });
 	},
 );
@@ -225,8 +218,6 @@ members.delete(
 		const { groupId, memberId } = c.req.valid('param');
 
 		const data = await memberService.kick({ actorId: user.id, targetId: memberId, groupId });
-
-		posthog?.capture({ event: 'group_member_kicked', properties: { role: data.role } });
 
 		return c.json({ data });
 	},
