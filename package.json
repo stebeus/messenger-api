@@ -5,8 +5,8 @@
 	"license": "MIT",
 	"type": "module",
 	"imports": {
-		"#root/*": "./*",
-		"#*": "./src/*"
+		"#*": "./src/*",
+		"#root/*": "./*"
 	},
 	"scripts": {
 		"build": "tsc",
