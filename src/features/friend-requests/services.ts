@@ -5,6 +5,7 @@ import { type DatabaseContext, db } from '#db/index.ts';
 import { dmService } from '#features/conversations/dms/services.ts';
 import { friendshipService } from '#features/friendships/services.ts';
 import { userService } from '#features/users/services.ts';
+import { posthog } from '#lib/posthog.ts';
 import { ConflictError, NotFoundError, UnprocessableContentError } from '#utils/errors.ts';
 
 import { friendRequestRepository } from './repository.ts';
@@ -25,6 +26,11 @@ const send = async ({ requesterId, recipientId }: FriendRequestArgs) => {
 
 	const friendship = await friendshipService.findOne({ user1Id: requesterId, user2Id: id });
 	if (friendship != null) throw new ConflictError({ resource: 'friendship' });
+
+	posthog?.capture({
+		event: 'friend_request.sent',
+		properties: { request_direction: 'outgoing' },
+	});
 
 	return await friendRequestRepository.create({ requesterId, recipientId: id });
 };
@@ -47,6 +53,11 @@ const accept = async ({ recipientId, requesterId }: FriendRequestArgs) =>
 			tx,
 		});
 
+		posthog?.capture({
+			event: 'friend_request.accepted',
+			properties: { created_direct_message: true },
+		});
+
 		return await friendshipService.create({
 			user1Id: friendRequest.requesterId,
 			user2Id: friendRequest.recipientId,
@@ -56,6 +67,7 @@ const accept = async ({ recipientId, requesterId }: FriendRequestArgs) =>
 
 const cancel = async ({ user1Id, user2Id }: UserPair) => {
 	const { requesterId, recipientId } = await getOne({ user1Id, user2Id });
+	posthog?.capture({ event: 'friend_request.cancelled' });
 	return await friendRequestRepository.destroy({ requesterId, recipientId });
 };
 
